@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: #1e293b;
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            height: fit-content;
+        }
+
+        h1 { font-size: 32px; font-weight: bold; margin-bottom: 10px; color: #3b82f6; }
+        p { color: #cbd5e1; margin-bottom: 30px; font-size: 14px; }
+
+        
+        .select2-container {
+            width: 100% !important; /* Paksa lebar penuh sesuai container */
+            margin-bottom: 20px;
+        }
+
+
+        .select2-container--default .select2-selection--single {
+            background-color: #334155 !important; /* Warna abu-abu gelap kamu */
+            border: 1px solid #475569 !important; /* Border tipis */
+            height: 50px !important; /* Tinggi kotak */
+            border-radius: 10px !important; /* Sudut tumpul */
+            display: flex !important;
+            align-items: center !important;
+            text-align: left !important;
+        }
+
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: white !important; /* Teks putih */
+            padding-left: 15px !important; /* Jarak teks dari kiri */
+            padding-right: 15px !important; /* Jarak aman di kanan agar tidak tertabrak tombol X */
+            line-height: 55px !important; /* Pusatkan teks secara vertikal */
+            text-align: left !important; /* INI KUNCINYA: Teks rata kiri */
+            width: 100% !important;
+        }
+
+
+        .select2-container--default .select2-selection--single .select2-selection__clear {
+            position: absolute !important; /* Posisi absolut terhadap kotak utama */
+            right: 35px !important; /* Jarak dari pojok kanan */
+            top: 50% !important; /* Pusatkan secara vertikal */
+            transform: translateY(-50%) !important; /* Sempurnakan posisi tengah vertikal */
+            color: #ef4444 !important; /* Warna merah agar terlihat jelas */
+            font-size: 18px !important; /* Ukuran tombol X */
+            font-weight: bold !important;
+            margin: 0 !important;
+            padding: 0 5px !important; /* Beri sedikit ruang agar mudah diklik */
+            cursor: pointer !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 55px !important;
+            right: 10px !important; /* Posisi di pojok kanan */
+        }
+
+
+        /* Dropdown List Style */
+        .select2-dropdown {
+            background-color: #1e293b !important;
+            color: white !important;
+            border: 1px solid #3b82f6 !important;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 9999;
+        }
+
+        .select2-search__field {
+            background-color: #334155 !important;
+            color: white !important;
+            border: 1px solid #475569 !important;
+            border-radius: 5px !important;
+        }
+
+        /* Button Style */
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 15px;
+        }
+        button:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4); }
+
+        /* Results Style */
+        .hasil { margin-top: 35px; text-align: left; }
+        .film-card {
+            display: flex;
+            align-items: center;
+            background: #334155;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+        .film-card:hover { 
+            transform: translateX(5px); 
+            background: #475569; 
+            border-color: #3b82f6;
+        }
+        .poster {
+            width: 50px; height: 50px;
+            background: #1e40af;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .info h3 { margin: 0; font-size: 15px; font-weight: 600; color: #f8fafc; }
+        .info p { margin: 3px 0 0; color: #94a3b8; font-size: 12px; }
+        
+        hr { border-color: #475569; opacity: 0.3; margin: 30px 0; }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎬 OpenClaw</h1>
+        <p>Temukan film yang mirip dengan favoritmu</p>
+
+        <form method="POST">
+            <select name="film" id="movieSelect" required>
+                <option value=""></option> 
+                {% for film in film_list %}
+                    <option value="{{ film }}">{{ film }}</option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit">Dapatkan Rekomendasi</button>
+        </form>
+
+        <div class="hasil">
+            {% if hasil %}
+                <hr>
+                <h2 style="font-size: 18px; margin-bottom: 20px; color: #cbd5e1;">Hasil untuk kamu:</h2>
+                {% for film in hasil %}
+                    <div class="film-card">
+                        <div class="poster">🍿</div>
+                        <div class="info">
+                            <h3>{{ film }}</h3>
+                            <p>Movie Recommendation</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#movieSelect').select2({
+                placeholder: "🔍 Cari judul film...",
+                allowClear: false,
+                width: '100%' /* Tambahkan ini agar tidak ciut ke tengah */
+            });
+        });
+    </script>
+</body>
+</html>
